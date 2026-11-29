@@ -83,6 +83,8 @@ class EventOut(BaseModel):
 
 
 class ClaimDetailOut(ClaimOut):
+    policy_number: str
+    holder_name: str
     documents: list[DocumentOut]
     events: list[EventOut]
     missing_documents: list[DocumentType]
@@ -109,6 +111,8 @@ def get_claim(claim_id: int, service: ClaimService = Depends(get_service)):
     claim = service.get_claim(claim_id)
     return {
         **ClaimOut.model_validate(claim).model_dump(),
+        "policy_number": claim.policy.policy_number,
+        "holder_name": claim.policy.holder_name,
         "documents": claim.documents,
         "events": claim.events,
         "missing_documents": service.missing_documents(claim_id),

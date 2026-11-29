@@ -11,6 +11,7 @@ dist/
 # Local runtime data (recreated by scripts/seed.py)
 claims.db
 storage/
+outbox/
 
 # Tooling
 .pytest_cache/

@@ -45,6 +45,23 @@ uv run uvicorn claims.api:app --reload
 
 Then open http://127.0.0.1:8000/docs to try the endpoints in the browser.
 
+## Agent: completeness check
+
+`src/claims_agent/` is an AI agent built with [deepagents](https://docs.langchain.com/oss/python/deepagents/overview) on Claude. It checks claims for missing documents and drafts an email to the policyholder for each incomplete one. It only drafts; it never sends anything and never changes a claim.
+
+With the server running and `ANTHROPIC_API_KEY` set:
+
+```bash
+uv run python -m claims_agent 2        # check claim 2
+uv run python -m claims_agent --open   # check all notified and in_review claims
+```
+
+Drafts land in `outbox/<claim_number>.md`.
+
+- The agent uses the HTTP API as `agent:claims-bot`, so business rules and the audit log apply to it.
+- The workflow, email template and document descriptions are in [skills/completeness-check/SKILL.md](src/claims_agent/skills/completeness-check/SKILL.md).
+- The agent's own filesystem (`ls`, `read_file`, `write_file`, ...) is separate from claim documents. It can write only to `/drafts/` (mapped to `outbox/`); every other write is blocked in code. See [agent.py](src/claims_agent/agent.py).
+
 ## Endpoints
 
 - `POST /claims`: report a new loss (FNOL)
@@ -103,6 +120,8 @@ Response: **200 OK**
   "loss_date": "2026-11-25",
   "notified_at": "2026-11-29T10:05:23.943386",
   "description": "Washing machine leaked, bathroom floor wet",
+  "policy_number": "P-1001",
+  "holder_name": "Maria Keller",
   "documents": [],
   "events": [
     {
