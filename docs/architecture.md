@@ -45,6 +45,48 @@ The name 'actor' was chosen over 'user' because it covers both humans and system
 
 In a production system, identity would come from the standard `Authorization` header (a token), and the server would derive the actor from it instead of trusting the caller. If agent and human actions need to be analysed separately, split the actor into two fields, role and name.
 
+## Document storage
+
+Uploaded documents are split into two parts:
+
+- **The file itself** is stored by `LocalStorage` (`src/claims/storage.py`) in the `storage/` folder.
+- **Its metadata** (claim, document type, original filename, upload time, storage key) is stored as a `Document` row in the database.
+
+The **storage key** connects the two. It's the file's path inside `storage/`, and it's saved in the `Document.storage_key` column.
+
+**Layout:** `storage/<claim_number>/<random_id>_<original_filename>`
+
+```
+storage/
+├── CL-2026-00001/
+│   ├── c1879da8_police_report.txt
+│   └── 91ab8693_car_keys.txt
+└── CL-2026-00002/
+    └── 6dc778dd_estimate.txt
+```
+
+- **`<claim_number>`:** one folder per claim, so a claim's files are easy to find.
+- **`<random_id>`:** the first 8 hex characters of a random UUID. It keeps two uploads with the same filename (e.g. two files called `photo.jpg`) from overwriting each other.
+
+A claim's folder is created when its first document is uploaded, so a claim without documents has no folder.
+- **`<original_filename>`:** the name of the uploaded file, kept so it can be recognised.
+
+The storage key is generated in `ClaimService.add_document` (`src/claims/services.py`).
+
+**Seed data:** `scripts/seed.py` deletes `storage/` and creates these sample text files:
+
+| File | Document type | Content |
+|---|---|---|
+| `police_report.txt` | `police_report` | police report number and stolen vehicle |
+| `car_keys.txt` | `key_confirmation` | confirmation that all car keys (the physical keys) were handed to the insurer, which is usually required for a motor theft claim |
+| `estimate.txt` | `repair_estimate` | cost estimate for the water damage repair |
+
+`storage/` is local runtime data and isn't tracked in git.
+
+**Swapping the backend:** `LocalStorage` has only `save(key, content)` and `load(key)`. To use cloud storage (e.g. S3 or Azure Blob), write a second class with the same two methods; the rest of the code stays the same.
+
+**Known limitation:** the original filename is used in the path as is. A filename containing `/` or `../` would create subfolders or write outside the claim's folder. Sanitise the filename before the storage is exposed beyond local use.
+
 ## Design decisions
 
 **The service doesn't know about HTTP.** Endpoints unpack the schemas into plain arguments, so `ClaimService` never sees a Pydantic model or a request. The API, `scripts/seed.py` and, later, the agent therefore all use the same business rules.

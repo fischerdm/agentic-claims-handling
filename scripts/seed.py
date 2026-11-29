@@ -38,8 +38,8 @@ c1 = service.report_fnol("P-1001", ClaimType.MOTOR_THEFT, today - timedelta(days
 service.add_document(c1.id, DocumentType.POLICE_REPORT, "police_report.txt",
                      b"Police report no. 2026-4471: theft of VW Golf, plate M-AB 123.",
                      actor="customer")
-service.add_document(c1.id, DocumentType.KEY_CONFIRMATION, "keys.txt",
-                     b"Both keys handed over to the insurer.", actor="customer")
+service.add_document(c1.id, DocumentType.KEY_CONFIRMATION, "car_keys.txt",
+                     b"Both car keys (2 of 2) handed over to the insurer.", actor="customer")
 
 # Claim 2: water damage, photo missing
 c2 = service.report_fnol("P-1002", ClaimType.WATER_DAMAGE, today - timedelta(days=4),
