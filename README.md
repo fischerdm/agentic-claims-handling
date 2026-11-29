@@ -23,6 +23,8 @@
 | `scripts/seed.py` | – | Resets the database and creates fake claims |
 | `tests/` | – | Tests (pytest) |
 
+For how data moves through the layers (DTOs, entities) and the design decisions behind it, see [docs/architecture.md](docs/architecture.md).
+
 ## Setup
 
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
